@@ -1,0 +1,11 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    The version of the PDFium binaries (the bblanchon.PDFium.* packages: Win32, Linux, macOS, Android, iOS), in one
+    place: PdfViewer.Core, the viewer repositories (which import this file) and the viewer packages (which carry it as
+    buildTransitive/<package>.props, for the iOS framework path) use it.
+  -->
+  <PropertyGroup>
+    <PdfiumVersion Condition="'$(PdfiumVersion)' == ''">160.0.8165</PdfiumVersion>
+  </PropertyGroup>
+</Project>

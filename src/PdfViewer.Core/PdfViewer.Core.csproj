@@ -1,0 +1,35 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The PDF engine shared by the WinForms-NT and the WPF-NT viewers: PDFium bindings (bblanchon.PDFium native
+    packages), the document model (pages, text, links, outline, attachments, annotations, forms, editing, saving),
+    asynchronous tile rendering and the framework-neutral view controller (layout, zoom, scrolling, selection, search,
+    tools). It references no UI framework. WinForms-NT.PdfViewer and WPF-NT.PdfViewer have this repository as their
+    core/ submodule, reference this project and carry PdfViewer.Core.dll in their packages; see docs/ARCHITECTURE.md.
+  -->
+  <PropertyGroup>
+    <!-- net10.0 for every platform: Android and iOS applications use this build with the PDFium package of their
+         platform (build/PdfViewer.Pdfium.targets in the repositories, the dependency groups of the viewer packages). -->
+    <RootNamespace>PdfEngine</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- PDFium (Apache-2.0 / BSD), prebuilt by github.com/bblanchon/pdfium-binaries: the desktop builds. -->
+  <ItemGroup>
+    <PackageReference Include="bblanchon.PDFium.Win32" Version="$(PdfiumVersion)" />
+    <PackageReference Include="bblanchon.PDFium.Linux" Version="$(PdfiumVersion)" />
+    <PackageReference Include="bblanchon.PDFium.macOS" Version="$(PdfiumVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PdfViewer.Tests" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <Description>The PDFium engine of the WinForms-NT and WPF-NT PDF viewers: documents, text, links, outline, attachments, annotations, forms, editing, redaction, rendering and a framework-neutral view controller.</Description>
+  </PropertyGroup>
+</Project>

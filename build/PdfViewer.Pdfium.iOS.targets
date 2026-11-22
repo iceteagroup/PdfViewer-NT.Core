@@ -1,0 +1,30 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    PDFium in iOS applications. bblanchon.PDFium.iOS holds a dynamic framework per RID, one folder deeper than the iOS
+    SDK looks (runtimes/<rid>/native/pdfium.framework/pdfium-ios-<device|simulator>-<arch>/lib/pdfium.framework). Its
+    assets are not used as they are (the package is referenced with all assets excluded); the framework of the RID is
+    embedded as a NativeReference, and PdfiumLibrary loads @rpath/pdfium.framework/pdfium.
+    Imported by build/PdfViewer.Pdfium.targets (applications in the viewer repositories) and carried by the viewer
+    packages as buildTransitive/<package>.targets (applications using the packages).
+  -->
+  <PropertyGroup Condition="'$(TargetPlatformIdentifier)' == 'ios' and '$(OutputType)' == 'Exe'">
+    <_PdfiumIosApp>true</_PdfiumIosApp>
+    <_PdfiumIosRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</_PdfiumIosRid>
+    <_PdfiumIosRid Condition="'$(RuntimeIdentifier)' == ''">ios-arm64</_PdfiumIosRid>
+    <_PdfiumIosSlice Condition="'$(_PdfiumIosRid)' == 'ios-arm64'">pdfium-ios-device-arm64</_PdfiumIosSlice>
+    <_PdfiumIosSlice Condition="'$(_PdfiumIosRid)' == 'iossimulator-arm64'">pdfium-ios-simulator-arm64</_PdfiumIosSlice>
+    <_PdfiumIosSlice Condition="'$(_PdfiumIosRid)' == 'iossimulator-x64'">pdfium-ios-simulator-x64</_PdfiumIosSlice>
+    <_PdfiumIosPackage>$(NuGetPackageRoot)bblanchon.pdfium.ios/$(PdfiumVersion)/</_PdfiumIosPackage>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(_PdfiumIosApp)' == 'true' and '$(_PdfiumIosSlice)' != ''">
+    <NativeReference Include="$(_PdfiumIosPackage)runtimes/$(_PdfiumIosRid)/native/pdfium.framework/$(_PdfiumIosSlice)/lib/pdfium.framework">
+      <Kind>Framework</Kind>
+      <SmartLink>false</SmartLink>
+    </NativeReference>
+  </ItemGroup>
+  <Target Name="_PdfiumIosCheck" BeforeTargets="Build" Condition="'$(_PdfiumIosApp)' == 'true'">
+    <Error Condition="'$(_PdfiumIosSlice)' == ''" Text="PDFium has no iOS build for $(_PdfiumIosRid) (ios-arm64, iossimulator-arm64 and iossimulator-x64 only)." />
+    <Error Condition="'$(_PdfiumIosSlice)' != '' and !Exists('$(_PdfiumIosPackage)')" Text="bblanchon.PDFium.iOS $(PdfiumVersion) is not restored (looked in $(_PdfiumIosPackage))." />
+  </Target>
+</Project>

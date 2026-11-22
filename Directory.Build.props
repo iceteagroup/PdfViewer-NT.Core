@@ -1,0 +1,21 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    PdfViewer-NT.Core builds on its own (the engine and its tests) and as the core/ submodule of WinForms-NT.PdfViewer
+    and WPF-NT.PdfViewer: projects under core/ find this file first, so they build the same way in every checkout.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <Version>1.0.0-preview.1</Version>
+    <Authors>Gianluca Pivato, Ice Tea Group</Authors>
+    <Company>Ice Tea Group LLC</Company>
+    <Copyright>Copyright (c) Ice Tea Group LLC</Copyright>
+    <!-- Not a package of its own: the viewer packages carry PdfViewer.Core.dll. -->
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <Import Project="build/PdfViewer.Pdfium.props" />
+</Project>

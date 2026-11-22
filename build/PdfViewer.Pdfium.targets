@@ -1,0 +1,40 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    PDFium for the Android and iOS applications of the viewer repositories (their Directory.Build.targets import this
+    file). Those applications reference the viewer projects, which bring the desktop builds of PDFium through
+    PdfViewer.Core (bblanchon.PDFium.Win32, .Linux, .macOS); here a mobile application gets the build of its platform
+    instead.
+    Applications using the viewer packages need none of this: the packages depend on the right PDFium package for each
+    platform (desktop, Android, iOS) and carry build/PdfViewer.Pdfium.iOS.targets.
+  -->
+  <PropertyGroup>
+    <!-- Android SDK applications report OutputType Library (AndroidApplication says they are applications). -->
+    <_PdfiumMobileApp Condition="'$(TargetPlatformIdentifier)' == 'android' and '$(AndroidApplication)' == 'true'">true</_PdfiumMobileApp>
+    <_PdfiumMobileApp Condition="'$(TargetPlatformIdentifier)' == 'ios' and '$(OutputType)' == 'Exe'">true</_PdfiumMobileApp>
+  </PropertyGroup>
+
+  <!--
+    The desktop builds are left out of mobile applications: Android's runtime identifiers fall back to Linux ones
+    (android-arm64 -> linux-bionic-arm64 -> linux-arm64), so the glibc build of bblanchon.PDFium.Linux would be packed
+    instead of the Android one.
+  -->
+  <ItemGroup Condition="'$(_PdfiumMobileApp)' == 'true'">
+    <PackageReference Include="bblanchon.PDFium.Linux" Version="$(PdfiumVersion)" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="bblanchon.PDFium.Win32" Version="$(PdfiumVersion)" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="bblanchon.PDFium.macOS" Version="$(PdfiumVersion)" ExcludeAssets="all" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Android: libpdfium.so of each ABI, from runtimes/android-*/native. Its build files (for the old MonoAndroid)
+       would add the four ABIs a second time (XA4301): the runtime assets of the application's RIDs are enough. -->
+  <ItemGroup Condition="'$(_PdfiumMobileApp)' == 'true' and '$(TargetPlatformIdentifier)' == 'android'">
+    <PackageReference Include="bblanchon.PDFium.Android" Version="$(PdfiumVersion)" ExcludeAssets="build;buildTransitive" />
+  </ItemGroup>
+
+  <!-- iOS: restored only; the framework is embedded by PdfViewer.Pdfium.iOS.targets. -->
+  <ItemGroup Condition="'$(_PdfiumMobileApp)' == 'true' and '$(TargetPlatformIdentifier)' == 'ios'">
+    <PackageReference Include="bblanchon.PDFium.iOS" Version="$(PdfiumVersion)" ExcludeAssets="all" />
+  </ItemGroup>
+
+  <Import Project="PdfViewer.Pdfium.iOS.targets" />
+</Project>

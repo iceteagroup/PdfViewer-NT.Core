@@ -1,0 +1,7 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    Ends MSBuild's search for Directory.Build.targets here: as the core/ submodule of a viewer repository, the projects
+    of this repository would otherwise import the viewer repository's file.
+  -->
+</Project>

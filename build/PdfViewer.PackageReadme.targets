@@ -1,0 +1,52 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    The readme of a viewer package. The source (README.md next to the project) uses paths relative to itself, so that it
+    shows its images and links on GitHub: ../../docs/images/... and ../../README.md, or any ../../ path. nuget.org
+    needs absolute addresses: before packing, this target writes a copy with
+      ![...](../../x)     -> https://raw.githubusercontent.com/<owner>/<repository>/main/x
+      [...](../../README.md) -> https://github.com/<owner>/<repository>#readme
+      [...](../../x)      -> https://github.com/<owner>/<repository>/blob/main/x
+    where <owner> is PackageRepositoryOwner (IceTeaGroup: where the packages point, even while the repositories are
+    elsewhere) and <repository> PackageRepositoryName. The package's nuspec takes the copy (PackageReadmeOutput).
+  -->
+  <PropertyGroup>
+    <PackageReadmeSource Condition="'$(PackageReadmeSource)' == ''">$(MSBuildProjectDirectory)/README.md</PackageReadmeSource>
+    <PackageReadmeOutput Condition="'$(PackageReadmeOutput)' == ''">$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)package/README.md</PackageReadmeOutput>
+    <!-- The nuspec's $readme$. -->
+    <NuspecProperties>$(NuspecProperties);readme=$(PackageReadmeOutput)</NuspecProperties>
+  </PropertyGroup>
+
+  <UsingTask TaskName="PdfViewerWritePackageReadme" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+      <Owner ParameterType="System.String" Required="true" />
+      <Repository ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        string raw = "https://raw.githubusercontent.com/" + Owner + "/" + Repository + "/main/";
+        string web = "https://github.com/" + Owner + "/" + Repository;
+        string text = File.ReadAllText(Source);
+        text = Regex.Replace(text, @"(!\[[^\]]*\]\()\.\./\.\./", m => m.Groups[1].Value + raw);
+        text = text.Replace("](../../README.md)", "](" + web + "#readme)");
+        text = text.Replace("](../../", "](" + web + "/blob/main/");
+        if (text.Contains("](../"))
+        {
+            Log.LogError("{0}: a relative path outside the repository root (../../) has no address on nuget.org.", Source);
+            return false;
+        }
+        Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+        File.WriteAllText(Destination, text);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="PdfViewerPackageReadme" BeforeTargets="GenerateNuspec">
+    <Error Condition="'$(PackageRepositoryOwner)' == '' or '$(PackageRepositoryName)' == ''" Text="Set PackageRepositoryOwner and PackageRepositoryName for the package readme." />
+    <PdfViewerWritePackageReadme Source="$(PackageReadmeSource)" Destination="$(PackageReadmeOutput)" Owner="$(PackageRepositoryOwner)" Repository="$(PackageRepositoryName)" />
+  </Target>
+</Project>
