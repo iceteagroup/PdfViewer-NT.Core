@@ -2,7 +2,8 @@
 
 The viewer has two layers: **PdfViewer.Core**, which does everything that does not depend on a UI framework, and a thin
 **host control** per framework (`WinFormsNT.PdfViewer` in WinForms-NT.PdfViewer, `WpfNt.PdfViewer` in
-WPF-NT.PdfViewer). PdfViewer.Core is this repository, PdfViewer-NT.Core: both viewer repositories have it as their
+WPF-NT.PdfViewer, `MauiNt.PdfViewer` in MAUI-NT.PdfViewer). PdfViewer.Core is this repository, PdfViewer-NT.Core: all
+three viewer repositories have it as their
 `core/` submodule, reference its project, and pack `PdfViewer.Core.dll` into their package.
 
 ```
@@ -88,7 +89,7 @@ Touch: with the Select tool, touch drags scroll (mouse drags select text); hosts
 
 ## Chrome
 
-The bar, the tool rows, the menus and the panels are described in PdfViewer.Core, so that both controls offer the same
+The bar, the tool rows, the menus and the panels are described in PdfViewer.Core, so that all three controls offer the same
 viewer: `PdfToolbarOptions` (modes, tools, features, tab style, application items and modes), `PdfViewerTheme` (the
 colors, light and dark presets), `PdfIconSet` (vector icons as SVG path data on a 24-unit grid, parsed into
 `PdfIconSegment`s), `PdfViewerStrings` (the texts by key) and the controller's `Mode`, which follows the tool (a tool of

@@ -1,11 +1,13 @@
 # PdfViewer-NT.Core
 
-The PDF engine of the PDF viewer controls of [WinForms-NT](https://winforms-nt.org) and [WPF-NT](https://wpf-nt.org):
+The PDF engine of the PDF viewer controls of [WinForms-NT](https://winforms-nt.org), [WPF-NT](https://wpf-nt.org) and
+[MAUI-NT](https://maui-nt.org):
 [PDFium](https://pdfium.googlesource.com/pdfium/) for .NET on Windows, macOS, Linux, Android and iOS, with no UI
-framework. It is the `core/` submodule of both viewer repositories:
+framework. It is the `core/` submodule of all three viewer repositories:
 
 - [WinForms-NT.PdfViewer](https://github.com/IceTeaGroup/WinForms-NT.PdfViewer): the `WinFormsNT.PdfViewer` control
 - [WPF-NT.PdfViewer](https://github.com/IceTeaGroup/WPF-NT.PdfViewer): the `WpfNt.PdfViewer` control
+- [MAUI-NT.PdfViewer](https://github.com/IceTeaGroup/MAUI-NT.PdfViewer): the `MauiNt.PdfViewer` control
 
 ![The WPF-NT viewer, drawn by PdfViewer.Core](docs/images/viewer.png)
 
